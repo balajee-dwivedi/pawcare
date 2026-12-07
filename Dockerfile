@@ -16,6 +16,10 @@ RUN npm ci --omit=dev
 COPY backend/ ./
 COPY --from=frontend-build /app/frontend/dist /app/frontend/dist
 
+# Pre-download and cache the quantized ResNet-50 model during image build
+ENV HF_CACHE_DIR=/app/backend/.hf-cache
+RUN node -e "import('./imageCheck.js').then(m => m.warmupClassifier())"
+
 ENV NODE_ENV=production
 EXPOSE 3000
 CMD ["node", "index.js"]
